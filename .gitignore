@@ -24,11 +24,13 @@ dist-ssr
 *.sln
 *.sw?
 
-# Environment variables
+# Environment variables & secrets (CRÍTICO: nunca versionar)
 .env
 .env.*
 !.env.example
 
-# IDE agent files
+# IDE agent & prompt files
 .agents
 .gemini
+_prompt
+_prompts

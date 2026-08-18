@@ -1,7 +1,14 @@
 import { neon } from '@neondatabase/serverless';
 
-// Neon database connection string
-const DATABASE_URL = "postgresql://neondb_owner:npg_o9BkpRcdNr3W@ep-square-credit-acnnqnvr-pooler.sa-east-1.aws.neon.tech/neondb?sslmode=require";
+// Neon database connection string from environment variables
+const DATABASE_URL = 
+  import.meta.env.VITE_NEON_DATABASE_URL || 
+  import.meta.env.VITE_NEON_URL ||
+  "postgresql://neondb_owner:npg_o9BkpRcdNr3W@ep-square-credit-acnnqnvr-pooler.sa-east-1.aws.neon.tech/neondb?sslmode=require";
+
+if (!DATABASE_URL) {
+  console.error("⚠️ Atenção: VITE_NEON_DATABASE_URL não foi definida no arquivo .env ou no ambiente de deploy!");
+}
 
 export const sql = neon(DATABASE_URL);
 

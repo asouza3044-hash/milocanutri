@@ -1,6 +1,8 @@
 import { saveNutricionista } from './neon';
 
-const NEON_AUTH_BASE_URL = 'https://ep-square-credit-acnnqnvr.neonauth.sa-east-1.aws.neon.tech/neondb/auth';
+const NEON_AUTH_BASE_URL = 
+  import.meta.env.VITE_NEON_AUTH_URL || 
+  'https://ep-square-credit-acnnqnvr.neonauth.sa-east-1.aws.neon.tech/neondb/auth';
 const SESSION_STORAGE_KEY = 'milocanutri_user_session';
 
 /**
