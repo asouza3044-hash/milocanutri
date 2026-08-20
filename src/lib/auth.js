@@ -18,8 +18,8 @@ function parseErrorMessage(errData, defaultMsg) {
   if (message.includes('invalid credentials') || message.includes('invalid email or password') || message.includes('not found')) {
     return 'E-mail ou senha incorretos. Por favor, verifique seus dados.';
   }
-  if (message.includes('password') && message.includes('short')) {
-    return 'A senha deve ter no mínimo 6 caracteres.';
+  if (message.includes('password') && (message.includes('short') || message.includes('length') || message.includes('character') || message.includes('small'))) {
+    return 'A senha deve ter no mínimo 8 caracteres.';
   }
   return errData.message || defaultMsg;
 }

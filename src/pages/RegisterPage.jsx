@@ -26,8 +26,8 @@ export default function RegisterPage({ onNavigateLogin }) {
       setError('Por favor, informe seu e-mail.');
       return;
     }
-    if (password.length < 6) {
-      setError('A senha deve ter no mínimo 6 caracteres.');
+    if (password.length < 8) {
+      setError('A senha deve ter no mínimo 8 caracteres.');
       return;
     }
     if (password !== confirmPassword) {
@@ -102,7 +102,7 @@ export default function RegisterPage({ onNavigateLogin }) {
 
           <div className="form-group">
             <label className="form-label" htmlFor="reg-password">
-              Senha (mínimo 6 caracteres)
+              Senha (mínimo 8 caracteres)
             </label>
             <div className="input-wrapper">
               <input
