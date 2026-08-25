@@ -97,3 +97,39 @@ export function formatPhone(val) {
   }
   return `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7, 11)}`;
 }
+
+// Format date to Brazilian locale DD/MM/YYYY
+export function formatDate(dateStr) {
+  if (!dateStr) return '—';
+  try {
+    const d = new Date(dateStr);
+    if (isNaN(d.getTime())) {
+      const parts = String(dateStr).split('T')[0].split('-');
+      if (parts.length === 3) return `${parts[2]}/${parts[1]}/${parts[0]}`;
+      return String(dateStr);
+    }
+    return d.toLocaleDateString('pt-BR', { timeZone: 'UTC' });
+  } catch {
+    return String(dateStr);
+  }
+}
+
+// Format date value to YYYY-MM-DD for HTML <input type="date">
+export function formatDateForInput(dateVal) {
+  if (!dateVal) return '';
+  if (dateVal instanceof Date) {
+    if (isNaN(dateVal.getTime())) return '';
+    return dateVal.toISOString().split('T')[0];
+  }
+  const str = String(dateVal).trim();
+  const ymdMatch = str.match(/^(\d{4}-\d{2}-\d{2})/);
+  if (ymdMatch) return ymdMatch[1];
+
+  const d = new Date(str);
+  if (!isNaN(d.getTime())) {
+    return d.toISOString().split('T')[0];
+  }
+  return '';
+}
+
+

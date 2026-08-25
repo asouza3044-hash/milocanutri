@@ -348,4 +348,46 @@ export async function getPlanosByPaciente(pacienteId) {
   }
 }
 
+/**
+ * Saves a new meal plan in the database
+ * @param {string} pacienteId 
+ * @param {object|string} conteudo 
+ */
+export async function savePlanoAlimentar(pacienteId, conteudo) {
+  if (!pacienteId || !conteudo) {
+    throw new Error("pacienteId e conteudo são obrigatórios para salvar o plano alimentar.");
+  }
+  try {
+    const conteudoJson = typeof conteudo === 'object' ? JSON.stringify(conteudo) : conteudo;
+    const rows = await sql`
+      INSERT INTO public.planos_alimentares (paciente_id, conteudo)
+      VALUES (${pacienteId}, ${conteudoJson})
+      RETURNING *;
+    `;
+    return rows[0];
+  } catch (error) {
+    console.error("Error saving plano alimentar:", error);
+    throw error;
+  }
+}
+
+/**
+ * Deletes a meal plan from the database
+ * @param {string} planoId 
+ */
+export async function deletePlanoAlimentar(planoId) {
+  if (!planoId) return false;
+  try {
+    await sql`
+      DELETE FROM public.planos_alimentares
+      WHERE id = ${planoId};
+    `;
+    return true;
+  } catch (error) {
+    console.error("Error deleting plano alimentar:", error);
+    throw error;
+  }
+}
+
+
 

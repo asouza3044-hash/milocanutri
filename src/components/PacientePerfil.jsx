@@ -28,9 +28,10 @@ import {
   getConsultasByPaciente,
   getPlanosByPaciente
 } from '../lib/neon';
-import { calculateAge, calculateIMC, formatTimeInput, formatPhone } from '../lib/formatters';
+import { calculateAge, calculateIMC, formatTimeInput, formatPhone, formatDateForInput } from '../lib/formatters';
 import WeightEvolutionChart from './WeightEvolutionChart';
 import NovaConsultaModal from './NovaConsultaModal';
+import PlanoAlimentarManager from './PlanoAlimentarManager';
 
 const OBJETIVOS_PRESET = [
   'Emagrecer',
@@ -121,7 +122,7 @@ export default function PacientePerfil({ pacienteId, onBackToList }) {
       setPaciente(patientRes);
       setFormData({
         nome: patientRes.nome || '',
-        data_nascimento: patientRes.data_nascimento ? String(patientRes.data_nascimento).slice(0, 10) : '',
+        data_nascimento: formatDateForInput(patientRes.data_nascimento),
         sexo: patientRes.sexo || 'Feminino',
         telefone: patientRes.telefone || '',
         whatsapp: patientRes.whatsapp || '',
@@ -1182,78 +1183,13 @@ export default function PacientePerfil({ pacienteId, onBackToList }) {
       )}
 
       {/* =======================================================================
-          SEÇÃO 3: PLANOS ALIMENTARES
+          SEÇÃO 3: PLANOS ALIMENTARES (Gerenciador e IA)
           ======================================================================= */}
       {currentSection === 'planos' && (
-        <div className="planos-section-container">
-          <div className="planos-section-header">
-            <div>
-              <h3 className="section-subtitle">Planos Alimentares</h3>
-              <p className="section-desc">
-                Cardápios e orientações nutricionais personalizados gerados para o paciente.
-              </p>
-            </div>
-
-            {/* Prominent button for generating meal plan */}
-            <button
-              type="button"
-              className="btn-primary btn-gerar-plano"
-              id="btn-gerar-plano-alimentar"
-              title="A funcionalidade completa de IA será conectada no próximo passo"
-              onClick={() => {
-                alert('A geração assistida de Plano Alimentar com IA será conectada no próximo módulo!');
-              }}
-            >
-              <Sparkles size={18} />
-              <span>Gerar Plano Alimentar</span>
-            </button>
-          </div>
-
-          {planos.length === 0 ? (
-            <div className="empty-state-box card-style">
-              <Utensils size={44} color="var(--neutral-300)" />
-              <p className="empty-state-title">Nenhum plano alimentar gerado ainda</p>
-              <p className="empty-state-sub">
-                Clique no botão "Gerar Plano Alimentar" para criar um plano personalizado para este paciente.
-              </p>
-            </div>
-          ) : (
-            <div className="planos-grid">
-              {planos.map((plano) => (
-                <div
-                  key={plano.id}
-                  className="plano-card"
-                  onClick={() => setSelectedPlanoModal(plano)}
-                >
-                  <div className="plano-card-top">
-                    <div className="plano-icon-badge">
-                      <FileText size={20} />
-                    </div>
-                    <div>
-                      <h4 className="plano-card-title">
-                        Plano Alimentar
-                      </h4>
-                      <span className="plano-card-date">
-                        Gerado em {formatDate(plano.created_at)}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="plano-card-preview">
-                    {typeof plano.conteudo === 'string'
-                      ? plano.conteudo.slice(0, 140) + '...'
-                      : JSON.stringify(plano.conteudo).slice(0, 140) + '...'}
-                  </div>
-
-                  <div className="plano-card-footer">
-                    <span>Ver detalhes completos</span>
-                    <ChevronRight size={16} />
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
+        <PlanoAlimentarManager
+          paciente={paciente}
+          onPlanoSaved={loadPatientData}
+        />
       )}
 
       {/* Nova Consulta Modal */}
@@ -1263,52 +1199,6 @@ export default function PacientePerfil({ pacienteId, onBackToList }) {
         onClose={() => setIsConsultaModalOpen(false)}
         onConsultaCreated={handleConsultaCreated}
       />
-
-      {/* Plano Details Modal */}
-      {selectedPlanoModal && (
-        <div className="modal-backdrop" onClick={() => setSelectedPlanoModal(null)}>
-          <div className="modal-content modal-large" onClick={(e) => e.stopPropagation()}>
-            <div className="modal-header">
-              <div className="modal-title-box">
-                <div className="modal-icon-badge">
-                  <FileText size={20} />
-                </div>
-                <div>
-                  <h2 className="modal-title">Plano Alimentar</h2>
-                  <p className="modal-subtitle">
-                    Gerado em {formatDate(selectedPlanoModal.created_at)}
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                className="modal-close-btn"
-                onClick={() => setSelectedPlanoModal(null)}
-              >
-                <X size={20} />
-              </button>
-            </div>
-
-            <div className="modal-body-content">
-              <pre className="plano-pre-content">
-                {typeof selectedPlanoModal.conteudo === 'string'
-                  ? selectedPlanoModal.conteudo
-                  : JSON.stringify(selectedPlanoModal.conteudo, null, 2)}
-              </pre>
-            </div>
-
-            <div className="modal-footer">
-              <button
-                type="button"
-                className="btn-secondary"
-                onClick={() => setSelectedPlanoModal(null)}
-              >
-                Fechar
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

@@ -2031,6 +2031,800 @@ body {
 }
 
 /* ==========================================================================
+   PLANO ALIMENTAR & GERAÇÃO IA (PROMPT 6)
+   ========================================================================== */
+
+.planos-alimentares-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  animation: fadeIn 0.3s ease-out;
+}
+
+/* Toast Notifications */
+.toast-notification {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 20px;
+  border-radius: var(--radius-lg);
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+  animation: slideInDown 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  margin-bottom: 8px;
+  border: 1px solid transparent;
+}
+
+@keyframes slideInDown {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.toast-success {
+  background: #f0fdf4;
+  border-color: #86efac;
+  color: #166534;
+}
+
+.toast-error {
+  background: #fef2f2;
+  border-color: #fca5a5;
+  color: #991b1b;
+}
+
+.toast-content {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.toast-icon {
+  flex-shrink: 0;
+}
+
+.toast-success .toast-icon {
+  color: var(--primary-600);
+}
+
+.toast-error .toast-icon {
+  color: var(--danger-600);
+}
+
+.toast-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.btn-toast-retry {
+  background: var(--danger-600);
+  color: #ffffff;
+  border: none;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.btn-toast-retry:hover {
+  background: var(--danger-700);
+}
+
+.btn-toast-action {
+  background: #ffffff;
+  color: var(--neutral-800);
+  border: 1px solid var(--neutral-300);
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-toast-action:hover {
+  background: var(--neutral-100);
+  border-color: var(--neutral-400);
+}
+
+.toast-close {
+  background: none;
+  border: none;
+  color: inherit;
+  opacity: 0.6;
+  cursor: pointer;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  border-radius: 4px;
+  transition: opacity 0.2s ease;
+}
+
+.toast-close:hover {
+  opacity: 1;
+}
+
+/* Header Buttons */
+.planos-header-buttons {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.btn-gerar-plano-ia {
+  background: linear-gradient(135deg, var(--primary-600), #15803d);
+  box-shadow: 0 4px 14px rgba(22, 163, 74, 0.35);
+  font-weight: 700;
+  transition: all 0.2s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-gerar-plano-ia:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(22, 163, 74, 0.45);
+}
+
+.btn-gerar-plano-ia:disabled {
+  opacity: 0.75;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* IA Generating Animation Box */
+.ia-generating-card {
+  background: linear-gradient(135deg, #f0fdf4, #ecfdf5);
+  border: 2px solid var(--primary-300);
+  border-radius: var(--radius-xl);
+  padding: 28px 32px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  box-shadow: 0 10px 30px rgba(22, 163, 74, 0.12);
+  animation: pulseCard 3s infinite alternate;
+}
+
+@keyframes pulseCard {
+  0% {
+    border-color: var(--primary-300);
+    box-shadow: 0 6px 20px rgba(22, 163, 74, 0.1);
+  }
+  100% {
+    border-color: var(--primary-500);
+    box-shadow: 0 10px 30px rgba(22, 163, 74, 0.2);
+  }
+}
+
+.ia-generating-icon-box {
+  width: 64px;
+  height: 64px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, var(--primary-600), var(--primary-700));
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 4px 16px rgba(22, 163, 74, 0.35);
+}
+
+.ia-pulse-icon {
+  animation: spinSlow 4s linear infinite;
+}
+
+@keyframes spinSlow {
+  0% { transform: rotate(0deg) scale(1); }
+  50% { transform: rotate(180deg) scale(1.1); }
+  100% { transform: rotate(360deg) scale(1); }
+}
+
+.ia-generating-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+
+.ia-generating-title {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--neutral-900);
+}
+
+.ia-generating-status {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--primary-700);
+  min-height: 22px;
+}
+
+.ia-progress-bar {
+  width: 100%;
+  height: 6px;
+  background-color: var(--primary-100);
+  border-radius: 999px;
+  overflow: hidden;
+  position: relative;
+  margin: 4px 0;
+}
+
+.ia-progress-fill {
+  width: 40%;
+  height: 100%;
+  background: linear-gradient(90deg, var(--primary-500), var(--primary-600));
+  border-radius: 999px;
+  animation: indeterminateBar 2s infinite ease-in-out;
+}
+
+@keyframes indeterminateBar {
+  0% {
+    transform: translateX(-100%);
+    width: 30%;
+  }
+  50% {
+    transform: translateX(100%);
+    width: 60%;
+  }
+  100% {
+    transform: translateX(300%);
+    width: 30%;
+  }
+}
+
+.ia-generating-hint {
+  font-size: 12px;
+  color: var(--neutral-500);
+}
+
+/* ==========================================================================
+   EDITOR DE PLANO ALIMENTAR (TABS + REFEIÇÕES)
+   ========================================================================== */
+
+.plano-editor-container {
+  padding: 28px;
+  border-radius: var(--radius-xl);
+  background: #ffffff;
+  border: 1px solid var(--neutral-200);
+  box-shadow: var(--shadow-md);
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.plano-editor-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 20px;
+  border-bottom: 1.5px solid var(--neutral-100);
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.plano-editor-badge-box {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.badge-ia-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  background: var(--primary-100);
+  color: var(--primary-800);
+  font-size: 13px;
+  font-weight: 700;
+  border-radius: 999px;
+}
+
+.plano-patient-name {
+  font-size: 14px;
+  color: var(--neutral-600);
+}
+
+.plano-editor-top-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.btn-save-plano {
+  background: linear-gradient(135deg, var(--primary-600), var(--primary-700));
+  box-shadow: 0 4px 12px rgba(22, 163, 74, 0.25);
+  font-weight: 700;
+}
+
+/* Day selection tabs */
+.dias-tabs-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+  border-bottom: 2px solid var(--neutral-100);
+  scrollbar-width: thin;
+}
+
+.dia-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  background: var(--neutral-50);
+  border: 1px solid var(--neutral-200);
+  border-radius: var(--radius-lg);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--neutral-600);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+
+.dia-tab-btn:hover {
+  background: var(--primary-50);
+  border-color: var(--primary-300);
+  color: var(--primary-700);
+}
+
+.dia-tab-btn.active {
+  background: var(--primary-600);
+  border-color: var(--primary-600);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(22, 163, 74, 0.25);
+  font-weight: 700;
+}
+
+/* Meals Cards Grid */
+.refeicoes-cards-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.refeicao-card {
+  background: #ffffff;
+  border: 1.5px solid var(--neutral-200);
+  border-radius: var(--radius-xl);
+  padding: 22px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  transition: border-color 0.2s ease;
+}
+
+.refeicao-card:hover {
+  border-color: var(--primary-300);
+}
+
+.refeicao-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--neutral-100);
+}
+
+.refeicao-icon-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.meal-icon-wrapper {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: var(--primary-100);
+  color: var(--primary-700);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.refeicao-title {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--neutral-900);
+  margin-bottom: 2px;
+}
+
+.refeicao-suggested-time {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--neutral-400);
+}
+
+.btn-add-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--neutral-100);
+  border: 1px solid var(--neutral-200);
+  color: var(--neutral-700);
+  padding: 6px 12px;
+  border-radius: var(--radius-md);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-add-option:hover {
+  background: var(--primary-50);
+  border-color: var(--primary-300);
+  color: var(--primary-700);
+}
+
+.refeicao-options-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.refeicao-option-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.option-label-badge {
+  background: var(--neutral-100);
+  color: var(--neutral-600);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 8px 12px;
+  border-radius: var(--radius-md);
+  white-space: nowrap;
+  min-width: 78px;
+  text-align: center;
+  border: 1px solid var(--neutral-200);
+}
+
+.option-input {
+  flex: 1;
+  font-size: 14px;
+}
+
+.btn-remove-option {
+  background: none;
+  border: none;
+  color: var(--neutral-400);
+  cursor: pointer;
+  padding: 8px;
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.btn-remove-option:hover {
+  background: var(--danger-50);
+  color: var(--danger-600);
+}
+
+.empty-meal-placeholder {
+  text-align: center;
+  padding: 16px;
+  background: var(--neutral-50);
+  border-radius: var(--radius-md);
+  border: 1px dashed var(--neutral-200);
+  font-size: 13px;
+  color: var(--neutral-500);
+}
+
+.btn-text-action {
+  background: none;
+  border: none;
+  color: var(--primary-600);
+  font-weight: 700;
+  cursor: pointer;
+  margin-top: 6px;
+}
+
+/* Editor Bottom Bar */
+.plano-editor-bottom-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 20px;
+  border-top: 1.5px solid var(--neutral-100);
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.dia-nav-buttons {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.current-dia-indicator {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--neutral-700);
+}
+
+/* ==========================================================================
+   HISTÓRICO DE PLANOS (CARDS & PREVIEWS)
+   ========================================================================== */
+
+.planos-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 20px;
+}
+
+.plano-card-item {
+  background: #ffffff;
+  border: 1.5px solid var(--neutral-200);
+  border-radius: var(--radius-xl);
+  padding: 22px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-shadow: var(--shadow-sm);
+  position: relative;
+}
+
+.plano-card-item:hover {
+  transform: translateY(-3px);
+  border-color: var(--primary-400);
+  box-shadow: var(--shadow-md);
+}
+
+.plano-card-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.plano-card-info {
+  flex: 1;
+}
+
+.plano-card-title {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--neutral-900);
+  margin-bottom: 4px;
+}
+
+.plano-card-date {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--neutral-500);
+  font-weight: 500;
+}
+
+.btn-delete-plano-mini {
+  background: none;
+  border: none;
+  color: var(--neutral-400);
+  cursor: pointer;
+  padding: 6px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  transition: all 0.2s ease;
+}
+
+.btn-delete-plano-mini:hover {
+  background: var(--danger-50);
+  color: var(--danger-600);
+}
+
+.plano-card-preview-tags {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.preview-tag {
+  background: var(--neutral-100);
+  color: var(--neutral-700);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+}
+
+.preview-tag.tag-success {
+  background: var(--primary-100);
+  color: var(--primary-800);
+}
+
+.plano-card-snippet {
+  font-size: 13px;
+  color: var(--neutral-600);
+  line-height: 1.5;
+  background: var(--neutral-50);
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  border-left: 3px solid var(--primary-500);
+}
+
+.plano-card-snippet strong {
+  color: var(--neutral-800);
+}
+
+.plano-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--primary-700);
+  padding-top: 10px;
+  border-top: 1px solid var(--neutral-100);
+}
+
+.btn-view-details {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ==========================================================================
+   MODAL DE VISUALIZAÇÃO COMPLETA DO CARDÁPIO
+   ========================================================================== */
+
+.modal-content.modal-extra-large {
+  max-width: 960px;
+}
+
+.modal-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.modal-plano-view-body {
+  padding: 24px;
+}
+
+.plano-view-tabs-container {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.view-tabs {
+  margin-bottom: 4px;
+}
+
+.view-meals-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 18px;
+}
+
+.view-meal-card {
+  background: #ffffff;
+  border: 1.5px solid var(--neutral-200);
+  border-radius: var(--radius-xl);
+  padding: 18px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.view-meal-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--neutral-100);
+}
+
+.view-meal-title {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--neutral-900);
+}
+
+.view-meal-time {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--neutral-400);
+}
+
+.view-options-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.view-option-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--neutral-700);
+  line-height: 1.4;
+}
+
+.view-option-num {
+  background: var(--primary-100);
+  color: var(--primary-800);
+  font-size: 11px;
+  font-weight: 800;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.view-option-empty {
+  font-size: 12px;
+  color: var(--neutral-400);
+  font-style: italic;
+}
+
+.raw-plano-fallback {
+  background: var(--neutral-900);
+  color: #a7f3d0;
+  padding: 16px;
+  border-radius: var(--radius-lg);
+  overflow-x: auto;
+  font-family: monospace;
+  font-size: 13px;
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .modal-content.modal-extra-large,
+  .modal-content.modal-extra-large * {
+    visibility: visible;
+  }
+  .modal-content.modal-extra-large {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    max-width: 100%;
+    border: none;
+    box-shadow: none;
+  }
+  .modal-header-actions,
+  .modal-footer,
+  .modal-close-btn {
+    display: none !important;
+  }
+}
+
+/* ==========================================================================
    RESPONSIVE MEDIA QUERIES
    ========================================================================== */
 
@@ -2050,6 +2844,9 @@ body {
     grid-column: span 1;
   }
   .form-grid-3 {
+    grid-template-columns: 1fr;
+  }
+  .planos-grid {
     grid-template-columns: 1fr;
   }
 }
@@ -2089,5 +2886,56 @@ body {
   .perfil-sections-nav {
     flex-direction: column;
   }
+  .planos-section-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+  .planos-header-buttons {
+    width: 100%;
+    flex-direction: column;
+  }
+  .btn-gerar-plano-ia,
+  .planos-header-buttons button {
+    width: 100%;
+    justify-content: center;
+  }
+  .ia-generating-card {
+    flex-direction: column;
+    text-align: center;
+    padding: 20px;
+  }
+  .refeicao-option-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .option-label-badge {
+    align-self: flex-start;
+  }
+  .plano-editor-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .plano-editor-top-actions {
+    width: 100%;
+    flex-direction: column;
+  }
+  .plano-editor-top-actions button {
+    width: 100%;
+    justify-content: center;
+  }
+  .plano-editor-bottom-bar {
+    flex-direction: column;
+  }
+  .dia-nav-buttons {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .btn-save-plano {
+    width: 100%;
+    justify-content: center;
+  }
 }
+
+
 
