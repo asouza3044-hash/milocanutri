@@ -112,7 +112,11 @@ export function formatPatientDataForAI(paciente = {}) {
  * @returns {Promise<Object>}
  */
 export async function generateMealPlanWithGemini(pacienteData) {
-  const apiKey = process.env.GOOGLE_API_KEY || process.env.GEMINI_API_KEY;
+  const apiKey =
+    process.env.GOOGLE_API_KEY ||
+    process.env.GEMINI_API_KEY ||
+    process.env.VITE_GOOGLE_API_KEY ||
+    process.env.VITE_GEMINI_API_KEY;
 
   if (!apiKey) {
     throw new Error('GOOGLE_API_KEY não configurada no ambiente do servidor.');
