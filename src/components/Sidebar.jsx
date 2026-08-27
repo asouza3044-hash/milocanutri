@@ -6,13 +6,15 @@ export default function Sidebar({ currentTab, onSelectTab }) {
   const { user, logout } = useAuth();
 
   const getInitials = (name) => {
-    if (!name) return 'N';
+    if (!name || typeof name !== 'string') return 'N';
     return name
-      .split(' ')
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean)
       .map((n) => n[0])
       .join('')
       .substring(0, 2)
-      .toUpperCase();
+      .toUpperCase() || 'N';
   };
 
   return (

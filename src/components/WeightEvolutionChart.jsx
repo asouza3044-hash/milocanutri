@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { TrendingUp, Scale } from 'lucide-react';
+import { formatDate } from '../lib/formatters';
 
 export default function WeightEvolutionChart({ consultas = [], pesoInicial = null }) {
   const [hoveredPoint, setHoveredPoint] = useState(null);
@@ -79,11 +80,24 @@ export default function WeightEvolutionChart({ consultas = [], pesoInicial = nul
       ? `M ${points[0].x - 40} ${paddingY + chartHeight} L ${points[0].x - 40} ${points[0].y} L ${points[0].x + 40} ${points[0].y} L ${points[0].x + 40} ${paddingY + chartHeight} Z`
       : `${pathD} L ${points[points.length - 1].x} ${paddingY + chartHeight} L ${points[0].x} ${paddingY + chartHeight} Z`;
 
-  const formatDateLabel = (dStr) => {
-    if (!dStr) return '';
-    const [y, m, d] = dStr.split('-');
-    if (d && m) return `${d}/${m}`;
-    return dStr;
+  const formatDateLabel = (dVal) => {
+    if (!dVal) return '';
+    try {
+      if (dVal instanceof Date && !isNaN(dVal.getTime())) {
+        const d = String(dVal.getUTCDate()).padStart(2, '0');
+        const m = String(dVal.getUTCMonth() + 1).padStart(2, '0');
+        return `${d}/${m}`;
+      }
+      const str = String(dVal).trim();
+      const datePart = str.split('T')[0];
+      const parts = datePart.split('-');
+      if (parts.length === 3) {
+        return `${parts[2]}/${parts[1]}`;
+      }
+      return str;
+    } catch {
+      return '';
+    }
   };
 
   const initialP = weights[0];
@@ -238,7 +252,7 @@ export default function WeightEvolutionChart({ consultas = [], pesoInicial = nul
             }}
           >
             <strong>{hoveredPoint.peso} kg</strong>
-            <span>{new Date(hoveredPoint.data).toLocaleDateString('pt-BR', { timeZone: 'UTC' })}</span>
+            <span>{formatDate(hoveredPoint.data)}</span>
           </div>
         )}
       </div>

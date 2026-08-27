@@ -126,7 +126,7 @@ export async function signInUser(email, password) {
 }
 
 function processSignInSuccess(data, email) {
-  const userName = data.user?.name || email.split('@')[0];
+  const userName = data.user?.name || (typeof email === 'string' ? email.split('@')[0] : 'Usuário');
   const userSession = {
     user: {
       id: data.user?.id || data.id || Date.now().toString(),
